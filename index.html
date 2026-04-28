@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>QuantEdge — Daily Edge</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Bebas+Neue&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0a0a0a;
+      --surface: #111;
+      --border: #222;
+      --accent: #c8f135;
+      --text: #e8e8e8;
+      --muted: #555;
+      --font-display: 'Bebas Neue', sans-serif;
+      --font-mono: 'DM Mono', monospace;
+    }
+
+    html, body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-mono);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* noise overlay */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.25rem 2.5rem;
+      border-bottom: 1px solid var(--border);
+      background: rgba(10,10,10,0.85);
+      backdrop-filter: blur(12px);
+    }
+
+    .logo {
+      font-family: var(--font-display);
+      font-size: 1.6rem;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+    }
+
+    .nav-tag {
+      font-size: 0.65rem;
+      letter-spacing: 0.18em;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    /* hero */
+    .hero {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 8rem 2rem 4rem;
+    }
+
+    .hero-eyebrow {
+      font-size: 0.65rem;
+      letter-spacing: 0.25em;
+      color: var(--accent);
+      text-transform: uppercase;
+      margin-bottom: 1.5rem;
+      opacity: 0;
+      animation: fadeUp 0.6s 0.2s ease forwards;
+    }
+
+    .hero-title {
+      font-family: var(--font-display);
+      font-size: clamp(5rem, 14vw, 11rem);
+      line-height: 0.92;
+      letter-spacing: 0.02em;
+      margin-bottom: 2rem;
+      opacity: 0;
+      animation: fadeUp 0.7s 0.35s ease forwards;
+    }
+
+    .hero-title span { color: var(--accent); }
+
+    .hero-sub {
+      max-width: 38ch;
+      font-size: 0.78rem;
+      line-height: 1.8;
+      color: var(--muted);
+      letter-spacing: 0.05em;
+      margin-bottom: 3.5rem;
+      opacity: 0;
+      animation: fadeUp 0.7s 0.5s ease forwards;
+    }
+
+    /* ticker strip */
+    .ticker {
+      width: 100%;
+      overflow: hidden;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 0.6rem 0;
+      margin: 2rem 0 4rem;
+      opacity: 0;
+      animation: fadeUp 0.6s 0.65s ease forwards;
+    }
+
+    .ticker-inner {
+      display: flex;
+      gap: 4rem;
+      animation: ticker 20s linear infinite;
+      width: max-content;
+    }
+
+    .ticker-item {
+      font-size: 0.62rem;
+      letter-spacing: 0.15em;
+      color: var(--muted);
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .ticker-item .dot {
+      color: var(--accent);
+      margin-right: 0.4rem;
+    }
+
+    @keyframes ticker {
+      0%   { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    /* pricing card */
+    .card-wrap {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      justify-content: center;
+      padding: 0 2rem 6rem;
+      opacity: 0;
+      animation: fadeUp 0.7s 0.8s ease forwards;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      width: 100%;
+      max-width: 380px;
+      padding: 2.5rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: var(--accent);
+    }
+
+    .card-label {
+      font-size: 0.6rem;
+      letter-spacing: 0.22em;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin-bottom: 1.5rem;
+    }
+
+    .price {
+      font-family: var(--font-display);
+      font-size: 4.5rem;
+      line-height: 1;
+      color: var(--accent);
+      margin-bottom: 0.25rem;
+    }
+
+    .price-sub {
+      font-size: 0.62rem;
+      color: var(--muted);
+      letter-spacing: 0.12em;
+      margin-bottom: 2rem;
+      text-transform: uppercase;
+    }
+
+    .divider {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 1.5rem 0;
+    }
+
+    .features {
+      list-style: none;
+      margin-bottom: 2rem;
+    }
+
+    .features li {
+      font-size: 0.7rem;
+      letter-spacing: 0.08em;
+      color: #888;
+      padding: 0.55rem 0;
+      border-bottom: 1px solid #1a1a1a;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .features li::before {
+      content: '→';
+      color: var(--accent);
+      font-size: 0.7rem;
+    }
+
+    /* subscribe form */
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .input-field {
+      background: #0d0d0d;
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.06em;
+      padding: 0.85rem 1rem;
+      outline: none;
+      transition: border-color 0.2s;
+      width: 100%;
+    }
+
+    .input-field::placeholder { color: #333; }
+
+    .input-field:focus { border-color: var(--accent); }
+
+    .btn-subscribe {
+      background: var(--accent);
+      color: #0a0a0a;
+      border: none;
+      font-family: var(--font-display);
+      font-size: 1.1rem;
+      letter-spacing: 0.12em;
+      padding: 1rem;
+      cursor: pointer;
+      width: 100%;
+      transition: opacity 0.2s, transform 0.15s;
+    }
+
+    .btn-subscribe:hover { opacity: 0.88; transform: translateY(-1px); }
+    .btn-subscribe:active { transform: translateY(0); }
+
+    .card-footer {
+      margin-top: 1.25rem;
+      font-size: 0.58rem;
+      color: var(--muted);
+      letter-spacing: 0.1em;
+      text-align: center;
+      line-height: 1.8;
+    }
+
+    /* stats row */
+    .stats {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      justify-content: center;
+      gap: 0;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      margin: 0 0 6rem;
+      opacity: 0;
+      animation: fadeUp 0.6s 0.9s ease forwards;
+    }
+
+    .stat {
+      flex: 1;
+      max-width: 200px;
+      padding: 2rem 1.5rem;
+      text-align: center;
+      border-right: 1px solid var(--border);
+    }
+
+    .stat:last-child { border-right: none; }
+
+    .stat-num {
+      font-family: var(--font-display);
+      font-size: 2.5rem;
+      color: var(--accent);
+      line-height: 1;
+      margin-bottom: 0.4rem;
+    }
+
+    .stat-label {
+      font-size: 0.58rem;
+      letter-spacing: 0.18em;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    /* footer */
+    footer {
+      position: relative;
+      z-index: 1;
+      border-top: 1px solid var(--border);
+      padding: 1.5rem 2.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .footer-logo { font-family: var(--font-display); font-size: 1rem; color: var(--muted); }
+
+    .footer-legal {
+      font-size: 0.55rem;
+      letter-spacing: 0.1em;
+      color: #333;
+      max-width: 40ch;
+      text-align: right;
+      line-height: 1.7;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.85);
+      z-index: 200;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s;
+    }
+
+    .modal-overlay.open {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 2px solid var(--accent);
+      padding: 2.5rem;
+      width: 100%;
+      max-width: 360px;
+      font-size: 0.72rem;
+      letter-spacing: 0.05em;
+      color: #888;
+      line-height: 1.9;
+    }
+
+    .modal h2 {
+      font-family: var(--font-display);
+      font-size: 1.8rem;
+      color: var(--text);
+      margin-bottom: 1rem;
+    }
+
+    .modal .close-btn {
+      display: block;
+      margin-top: 1.5rem;
+      background: none;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      letter-spacing: 0.12em;
+      padding: 0.6rem 1rem;
+      cursor: pointer;
+      width: 100%;
+      text-transform: uppercase;
+      transition: border-color 0.2s;
+    }
+
+    .modal .close-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+    @media (max-width: 600px) {
+      nav { padding: 1rem 1.25rem; }
+      .stats { flex-direction: column; }
+      .stat { border-right: none; border-bottom: 1px solid var(--border); max-width: 100%; }
+      footer { flex-direction: column; gap: 1rem; }
+      .footer-legal { text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <span class="logo">QuantEdge</span>
+  <span class="nav-tag">Data-driven picks / Daily</span>
+</nav>
+
+<section class="hero">
+  <p class="hero-eyebrow">Algorithmic sports intelligence</p>
+  <h1 class="hero-title">ONE PICK.<br><span>EVERY DAY.</span></h1>
+  <p class="hero-sub">No noise. No parlays. No hype. One algorithmically selected bet per day, delivered to subscribers at 9AM.</p>
+  <div class="ticker">
+    <div class="ticker-inner" id="ticker">
+      <!-- duplicated for seamless loop -->
+    </div>
+  </div>
+</section>
+
+<div class="stats">
+  <div class="stat">
+    <div class="stat-num">1</div>
+    <div class="stat-label">Pick / Day</div>
+  </div>
+  <div class="stat">
+    <div class="stat-num">9AM</div>
+    <div class="stat-label">Daily Release</div>
+  </div>
+  <div class="stat">
+    <div class="stat-num">$5</div>
+    <div class="stat-label">Per Month</div>
+  </div>
+</div>
+
+<div class="card-wrap">
+  <div class="card">
+    <p class="card-label">Subscription — Monthly</p>
+    <div class="price">$5</div>
+    <div class="price-sub">per month — cancel anytime</div>
+    <hr class="divider">
+    <ul class="features">
+      <li>One high-confidence pick per day</li>
+      <li>Released every morning at 9AM</li>
+      <li>Full game breakdown + line analysis</li>
+      <li>Model confidence score</li>
+      <li>Instant access after payment</li>
+    </ul>
+    <div class="form-group">
+      <input class="input-field" type="email" id="emailInput" placeholder="your@email.com" />
+      <input class="input-field" type="password" id="passInput" placeholder="create a password" />
+      <button class="btn-subscribe" onclick="handleSubscribe()">SUBSCRIBE — $5/MO</button>
+    </div>
+    <p class="card-footer">
+      By subscribing you agree to our terms.<br>
+      Payments processed securely via Stripe.<br>
+      This is for entertainment purposes only.
+    </p>
+  </div>
+</div>
+
+<footer>
+  <span class="footer-logo">QE</span>
+  <p class="footer-legal">QuantEdge is for entertainment purposes only. We do not guarantee any winnings. Please gamble responsibly. 21+.</p>
+</footer>
+
+<!-- Success modal -->
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <h2>Access Granted</h2>
+    <p>Your subscription is active. Head to the picks page — today's edge is waiting.</p>
+    <a href="picks.html" style="text-decoration:none;">
+      <button class="close-btn">VIEW TODAY'S PICK →</button>
+    </a>
+  </div>
+</div>
+
+<script>
+  // Ticker content
+  const items = [
+    'NFL', 'NBA', 'MLB', 'NHL', 'NCAAB', 'UFC', 'Moneyline', 'Spread', 'Over/Under',
+    'Model Accuracy', 'Edge', 'Variance', 'Line Movement', 'Sharp Action',
+  ];
+
+  const ticker = document.getElementById('ticker');
+  const doubled = [...items, ...items, ...items, ...items];
+  doubled.forEach(t => {
+    const el = document.createElement('span');
+    el.className = 'ticker-item';
+    el.innerHTML = `<span class="dot">◆</span>${t}`;
+    ticker.appendChild(el);
+  });
+
+  // Fake subscribe flow — replace with Stripe integration
+  function handleSubscribe() {
+    const email = document.getElementById('emailInput').value.trim();
+    const pass  = document.getElementById('passInput').value.trim();
+    if (!email || !pass) {
+      alert('Please enter your email and a password.');
+      return;
+    }
+    if (!email.includes('@')) {
+      alert('Please enter a valid email.');
+      return;
+    }
+    // TODO: integrate Stripe Checkout here, then issue a session token on success
+    // For now, store a simple token and redirect
+    const token = btoa(email + ':' + Date.now());
+    localStorage.setItem('qe_token', token);
+    localStorage.setItem('qe_email', email);
+    document.getElementById('modal').classList.add('open');
+  }
+</script>
+</body>
+</html>
